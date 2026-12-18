@@ -27,10 +27,9 @@ const multipartRequestSchema = Joi.object({
         size: Joi.number().integer().min(1).max(config.maxFileSize).required(),
       }).unknown(true),
     )
-    .min(1)
+    .min(0) // Dateien sind optional (0..maxFiles)
     .max(config.maxFiles)
-    .required()
-    .messages({ 'array.min': 'Mindestens eine Datei im Feld "files" erforderlich' }),
+    .required(),
 });
 
 // application/json mit Base64-Payload
@@ -45,9 +44,9 @@ const jsonRequestSchema = Joi.object({
         data: Joi.string().base64({ paddingRequired: true }).max(base64MaxLength).required(),
       }),
     )
-    .min(1)
+    .min(0) // Dateien sind optional (0..maxFiles)
     .max(config.maxFiles)
-    .required(),
+    .default([]),
 });
 
 function formatJoiErrors(error) {

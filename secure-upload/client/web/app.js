@@ -78,7 +78,7 @@ $('resetBtn').addEventListener('click', () => {
 
 /* ---------------- Ergebnis ---------------- */
 const EXPLAIN = {
-  REQUEST_INVALID: 'Die Anfrage ist ungültig (z. B. keine Datei, nicht erlaubter Dateityp oder zu viele Dateien).',
+  REQUEST_INVALID: 'Die Anfrage ist ungültig (z. B. nicht erlaubter Dateityp oder zu viele Dateien).',
   METADATA_INVALID: 'Vorname oder Nachname ist ungültig.',
   METADATA_NOT_JSON: 'Die Metadaten sind kein gültiges JSON.',
   INVALID_FILE_TYPE: 'Mindestens eine Datei ist kein echtes JPG, PNG oder PDF. Alle Dateien wurden gelöscht.',
@@ -118,6 +118,13 @@ function showResult(kind, html) {
 function renderResponse(status, data) {
   if (status === 201 && data && data.record) {
     const r = data.record;
+    if (!r.files.length) {
+      showResult('ok', `
+        <div class="verdict"><strong>✔ Angenommen</strong><span class="code">HTTP 201</span></div>
+        <p>Eintrag für <strong>${esc(r.metadata.firstName)} ${esc(r.metadata.lastName)}</strong> wurde geprüft und gespeichert (ohne Dateien).</p>
+        <p class="code">ID ${esc(r.id)}</p>`);
+      return;
+    }
     const rows = r.files.map((f) => `
       <tr>
         <td>${esc(f.originalName)}<div class="code">${esc(f.mimeType)} · ${fmtSize(f.size)}</div></td>
@@ -177,7 +184,7 @@ async function loadRecords() {
     list.innerHTML = full.filter(Boolean).map((r) => `
       <li>
         <div class="rtitle">${esc(personOf(r.metadata))}</div>
-        <div class="rmeta">${new Date(r.createdAt).toLocaleString('de-AT')} · ${r.files.length} Datei(en)</div>
+        <div class="rmeta">${new Date(r.createdAt).toLocaleString('de-AT')} · ${r.files.length ? `${r.files.length} Datei(en)` : 'ohne Dateien'}</div>
         <div class="rfiles">${r.files.map((f) => `
           <button type="button" class="ghost small" data-rec="${esc(r.id)}" data-file="${esc(f.fileId)}" data-name="${esc(f.originalName)}">⬇ ${esc(f.originalName)}</button>`).join('')}
         </div>

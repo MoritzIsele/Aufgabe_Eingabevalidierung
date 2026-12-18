@@ -53,6 +53,10 @@ const mock = net.createServer((sock) => {
   assert.strictEqual(saved.files[0].sha256, require('crypto').createHash('sha256').update(fs.readFileSync(SAMPLES + 'test.png')).digest('hex'));
   assert.ok(tempEmpty()); ok('gültiger Datensatz gespeichert (JSON + Dateien, SHA-256 korrekt, Temp leer)');
 
+  const nameOnly = await processUpload({ metadata: { firstName: 'Anna', lastName: 'Ohnedatei' }, files: [] });
+  assert.strictEqual(nameOnly.files.length, 0);
+  assert.ok(fs.existsSync(path.join(process.env.DATA_DIR, 'records', nameOnly.id + '.json'))); ok('nur Name, ohne Dateien -> gespeichert');
+
   const before = fs.readdirSync(path.join(process.env.DATA_DIR, 'files')).length;
   let e = await expectErr(() => processUpload({ metadata: meta, files: [
     { tempPath: stage('test.png'), originalName: 'test.png', declaredMime: 'image/png', size: 1 },
@@ -70,6 +74,6 @@ const mock = net.createServer((sock) => {
   await expectErr(() => processUpload({ metadata: meta, files: [{ tempPath: stage('test.png'), originalName: 'test.png', declaredMime: 'image/png', size: 1 }] }), 503, 'SCANNER_UNAVAILABLE');
   assert.ok(tempEmpty()); ok('ClamAV nicht erreichbar -> 503 (fail-closed), gelöscht');
 
-  assert.strictEqual((await storage.listRecords()).length, 1); assert.strictEqual(await storage.getRecord('../../etc/passwd'), null); ok('listRecords / Path-Traversal-Schutz');
+  assert.strictEqual((await storage.listRecords()).length, 2); assert.strictEqual(await storage.getRecord('../../etc/passwd'), null); ok('listRecords / Path-Traversal-Schutz');
   console.log(`\nALLE TESTS BESTANDEN (${streamsReceived} INSTREAM-Scans)`);
 })().catch((e) => { console.error('TEST FEHLGESCHLAGEN:', e); process.exit(1); });

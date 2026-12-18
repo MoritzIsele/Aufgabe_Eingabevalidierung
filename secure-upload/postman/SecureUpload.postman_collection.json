@@ -232,6 +232,87 @@
               ]
             }
           }
+        },
+        {
+          "name": "Nur Name, ohne Dateien -> 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"accepted ohne Dateien\", () => { const r = pm.response.json(); pm.expect(r.status).to.eql(\"accepted\"); pm.expect(r.record.files).to.have.length(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/uploads",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "uploads"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"metadata\": {\n    \"firstName\": \"Anna\",\n    \"lastName\": \"Ohnedatei\"\n  },\n  \"files\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Multipart: nur Name, ohne Dateien -> 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/uploads",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "uploads"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "metadata",
+                  "value": "{\"firstName\":\"Ben\",\"lastName\":\"Ohnedatei\"}",
+                  "type": "text"
+                }
+              ]
+            }
+          }
         }
       ]
     },
@@ -542,50 +623,7 @@
           }
         },
         {
-          "name": "Joi: keine Dateien -> 400",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
-                  "pm.test(\"Fehlercode REQUEST_INVALID\", () => pm.expect(pm.response.json().error.code).to.eql(\"REQUEST_INVALID\"));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/uploads",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "uploads"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"metadata\": {\n    \"firstName\": \"Max\",\n    \"lastName\": \"Mustermann\"\n  },\n  \"files\": []\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "Multipart: metadata kein JSON -> 400 (Datei auswählen!)",
+          "name": "Multipart: metadata kein JSON -> 400",
           "event": [
             {
               "listen": "test",
@@ -618,12 +656,6 @@
                   "key": "metadata",
                   "value": "{kaputt",
                   "type": "text"
-                },
-                {
-                  "key": "files",
-                  "type": "file",
-                  "src": [],
-                  "description": "Hier client/samples/test.png auswählen"
                 }
               ]
             }

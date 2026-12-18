@@ -1,6 +1,6 @@
 # Secure Upload – Dateien mit Virenprüfung hochladen
 
-Client-Server-Anwendung: Vorname, Nachname und Dateien (JPG, PNG, PDF) werden hochgeladen,
+Client-Server-Anwendung: Vorname, Nachname und optional Dateien (JPG, PNG, PDF) werden hochgeladen,
 mit **Joi** (Anfrage) und **Ajv** (JSON-Schema) validiert, per **Magic Bytes** geprüft, von **ClamAV**
 gescannt und nur bei Erfolg gespeichert.
 
@@ -76,7 +76,7 @@ Ohne `.env` gelten Standardwerte. Zum Ändern: `cp .env.example .env`, Werte anp
 | HTTP | Code | Bedeutung |
 |---|---|---|
 | 201 | – | angenommen und gespeichert |
-| 400 | `REQUEST_INVALID` | Joi: keine Datei, falscher Dateityp, ungültiges Base64 … |
+| 400 | `REQUEST_INVALID` | Joi: falscher Dateityp, zu viele Dateien, ungültiges Base64 … |
 | 400 | `METADATA_INVALID` / `METADATA_NOT_JSON` | Ajv: Vor-/Nachname ungültig / kein JSON |
 | 401 | `UNAUTHORIZED` | API-Key fehlt oder falsch |
 | 413 | `LIMIT_FILE_SIZE` | Datei zu groß |
@@ -107,10 +107,10 @@ docker compose logs server | grep MALWARE        # protokollierte Virenfunde
 1. Postman → **Import** → `postman/SecureUpload.postman_collection.json` und `postman/SecureUpload.postman_environment.json`.
 2. Oben rechts Environment **„Secure Upload – 10.115.1.49“** wählen; dort `baseUrl` auf `http://<IP>:3000` und
    `apiKey` auf den `API_KEY` setzen (Standard `change-me-secure-upload`) → **Strg+S**.
-3. Bei den drei **Multipart**-Requests im Tab *Body* die Dateien aus `client/samples/` auswählen.
+3. Bei den zwei **Multipart**-Requests mit „(Datei(en) auswählen!)“ im Tab *Body* die Dateien aus `client/samples/` auswählen.
    Zeigt Postman ein ⚠ neben der Datei: *Settings → General → „Allow reading files outside working directory“* einschalten
    und Dateien neu auswählen.
-4. Collection → **⋯ → Run** → *Stop run if an error occurs* abhaken → **Start run** → erwartet **40 passed**.
+4. Collection → **⋯ → Run** → *Stop run if an error occurs* abhaken → **Start run** → erwartet **41 passed**.
 
 Abgelehnte Uploads (400/401/415/422) sind in Ordner 2 **gewollt** – entscheidend ist, dass die Tests grün sind.
 
@@ -132,7 +132,7 @@ cd server && npm install && cd .. && node test/pipeline.test.js
 | Methode | Pfad | Beschreibung |
 |---|---|---|
 | GET | `/api/health` | Status inkl. ClamAV (ohne API-Key) |
-| POST | `/api/uploads` | Upload: `multipart/form-data` (Feld `metadata` + Dateien im Feld `files`) oder `application/json` |
+| POST | `/api/uploads` | Upload: `multipart/form-data` (Feld `metadata` + 0–5 Dateien im Feld `files`) oder `application/json` |
 | GET | `/api/records` | Liste der Uploads |
 | GET | `/api/records/:id` | ein Upload (Metadaten, Dateien, SHA-256, Scanergebnis) |
 | GET | `/api/records/:id/files/:fileId` | Datei herunterladen |
@@ -141,7 +141,7 @@ Metadaten (Schema `server/src/validation/dataset.schema.json`):
 ```json
 { "firstName": "Max", "lastName": "Mustermann" }
 ```
-Beide Pflicht, 1–50 Zeichen, nur Buchstaben (inkl. Umlaute/Akzente), Leerzeichen, `-`, `'`, `.`; keine weiteren Felder.
+Dateien sind optional (0–5). Vor- und Nachname sind Pflicht, 1–50 Zeichen, nur Buchstaben (inkl. Umlaute/Akzente), Leerzeichen, `-`, `'`, `.`; keine weiteren Felder.
 
 JSON-Variante:
 ```json

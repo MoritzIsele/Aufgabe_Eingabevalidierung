@@ -56,8 +56,8 @@ function buildBase64(metadata, files) {
 
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
-  if (!opts.meta || opts.files.length === 0) {
-    console.error('Aufruf: node client.js [--url URL] [--key KEY] [--mode multipart|base64] --meta metadata.json datei1 [datei2 ...]');
+  if (!opts.meta) {
+    console.error('Aufruf: node client.js [--url URL] [--key KEY] [--mode multipart|base64] --meta metadata.json [datei1 datei2 ...]');
     process.exit(2);
   }
   const metadata = JSON.parse(fs.readFileSync(opts.meta, 'utf8'));
