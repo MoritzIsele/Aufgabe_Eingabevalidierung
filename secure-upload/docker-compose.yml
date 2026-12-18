@@ -1,0 +1,72 @@
+# Start:  docker compose up -d
+# Alle Einstellungen haben Standardwerte. Optional in einer Datei ".env" überschreibbar
+# (Vorlage: .env.example) – z. B. API_KEY, SERVER_PORT, CLIENT_PORT.
+name: secure-upload
+
+services:
+  # ---------- Virenscanner (clamd + freshclam) ----------
+  clamav:
+    image: clamav/clamav:stable
+    restart: unless-stopped
+    environment:
+      FRESHCLAM_CHECKS: "24"             # freshclam prüft 24x pro Tag = stündlich auf neue Signaturen
+    volumes:
+      - clamav-db:/var/lib/clamav        # Signaturdatenbank bleibt bei Neustarts erhalten
+    expose:
+      - "3310"                           # nur im Docker-Netz erreichbar, NICHT am Host
+    networks:
+      - backend
+    healthcheck:                         # Test-Befehl kommt aus dem Image (clamd PING/PONG)
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+
+  # ---------- Upload-Server (Express, Joi, Ajv) ----------
+  server:
+    build: ./server
+    image: secure-upload-server:latest
+    pull_policy: build                   # wird bei jedem "up" (aus dem Cache) neu gebaut -> immer aktuell
+    restart: unless-stopped
+    environment:
+      API_KEY: ${API_KEY:-change-me-secure-upload}
+      MAX_FILE_SIZE: ${MAX_FILE_SIZE:-10485760}
+      MAX_FILES: ${MAX_FILES:-5}
+      PORT: "3000"
+      CLAMAV_HOST: clamav
+      CLAMAV_PORT: "3310"
+      TEMP_DIR: /tmp/uploads
+      DATA_DIR: /data
+    ports:
+      - "${SERVER_PORT:-3000}:3000"      # API, z. B. für Postman: http://<IP>:3000
+    volumes:
+      - upload-data:/data                # persistente Dateien + JSON-Datensätze
+      - upload-temp:/tmp/uploads         # temporärer Speicher (Quarantäne)
+    networks:
+      - backend
+    depends_on:
+      - clamav                           # Server startet sofort; bis ClamAV bereit ist, antwortet er mit 503 (fail-closed)
+
+  # ---------- Web-Client (Browser-Oberfläche) ----------
+  client:
+    build: ./client
+    image: secure-upload-client:latest
+    pull_policy: build
+    restart: unless-stopped
+    environment:
+      API_KEY: ${API_KEY:-change-me-secure-upload}   # nginx hängt den Key an jede /api-Anfrage an
+    ports:
+      - "${CLIENT_PORT:-8090}:80"        # Oberfläche: http://<IP>:8090
+    networks:
+      - backend
+    depends_on:
+      - server
+
+networks:
+  backend:
+    driver: bridge
+
+volumes:
+  clamav-db:
+  upload-data:
+  upload-temp:

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Secure Upload – Client</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">⛨</span>
+      <div>
+        <h1>Secure Upload</h1>
+        <p class="sub">Dateien hochladen · validieren · auf Viren prüfen</p>
+      </div>
+    </div>
+    <div class="status" id="health" title="Serverstatus">
+      <span class="dot"></span><span id="healthText">Prüfe Server …</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="card" aria-labelledby="formTitle">
+      <h2 id="formTitle">Neuer Upload</h2>
+
+      <form id="uploadForm" novalidate>
+        <div class="row">
+          <label class="field">
+            <span>Vorname</span>
+            <input id="firstName" type="text" autocomplete="given-name" placeholder="Max">
+          </label>
+          <label class="field">
+            <span>Nachname</span>
+            <input id="lastName" type="text" autocomplete="family-name" placeholder="Mustermann">
+          </label>
+        </div>
+
+        <div class="field">
+          <span>Dateien <small>(JPG, PNG, PDF · max. 5 · je 10 MB)</small></span>
+          <div class="drop" id="drop" tabindex="0">
+            <p><strong>Dateien hierher ziehen</strong> oder <button type="button" class="link" id="pick">auswählen</button></p>
+            <input id="fileInput" type="file" multiple hidden>
+          </div>
+          <ul class="files" id="fileList"></ul>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="primary" id="sendBtn">Prüfen &amp; hochladen</button>
+          <button type="button" class="ghost" id="resetBtn">Zurücksetzen</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="side">
+      <div class="card" aria-live="polite">
+        <h2>Ergebnis</h2>
+        <div id="result" class="result empty">
+          <p>Noch nichts gesendet. Das Ergebnis der Server-Prüfung erscheint hier.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="cardhead">
+          <h2>Gespeicherte Uploads</h2>
+          <button type="button" class="ghost small" id="refreshBtn">Aktualisieren</button>
+        </div>
+        <ul id="records" class="records"><li class="muted">Lade …</li></ul>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
